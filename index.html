@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nossas Memórias - Para a minha Mi</title>
+    
+    <link rel="stylesheet" href="main.css" />
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+    
+    <script>
+        // Configuração do Firebase (Cole suas chaves aqui)
+        const firebaseConfig = {
+            apiKey: "AIzaSyB9BR8CIEee4TujGF1xrfgZwtl_1F67blk",
+            authDomain: "guardiaomi.firebaseapp.com",
+            projectId: "guardiaomi",
+            storageBucket: "guardiaomi.firebasestorage.app",
+            messagingSenderId: "76300064125",
+            appId: "1:76300064125:web:88054888112cb22035a814",
+            measurementId: "G-H7YNZEKE41"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+    </script>
+
+    <style>
+        /* --- ESTILOS GERAIS E MELHORIAS --- */
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif; /* Usando a fonte Poppins */
+            background-color: #000;
+            color: #f0f0f0; /* Cor de texto um pouco mais suave que branco puro */
+        }
+
+        /* --- MENU E NAVEGAÇÃO --- */
+        .hamburguer {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            font-size: 2rem;
+            color: #fff;
+            cursor: pointer;
+            z-index: 1001; /* Z-index um pouco mais alto */
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .hamburguer.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: -300px; /* Um pouco mais largo */
+            width: 280px;
+            height: 100%;
+            background: rgba(10, 10, 10, 0.7); /* Fundo um pouco mais escuro */
+            backdrop-filter: blur(20px); /* Blur mais forte para o efeito de vidro */
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transition: left 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Transição mais suave */
+            z-index: 1000;
+        }
+
+        nav.active {
+            left: 0;
+        }
+
+        nav h2 {
+            margin: 0;
+            color: #ff5f8f;
+            font-weight: 600;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 95, 143, 0.2);
+        }
+
+        .close-btn {
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 95, 143, 0.2);
+            transform: rotate(90deg) scale(1.1);
+        }
+
+        nav button {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 12px;
+            color: #f0f0f0;
+            transition: all 0.3s ease;
+        }
+
+        nav button:hover {
+            background: rgba(255, 95, 143, 0.3);
+            border-color: rgba(255, 95, 143, 0.5);
+            transform: translateX(10px);
+            color: #fff;
+        }
+
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .menu-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* --- ESTILO DAS PÁGINAS DE CONTEÚDO --- */
+        .page {
+            position: absolute;
+            inset: 0;
+            display: none;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start; /* Alinha o conteúdo ao topo */
+            padding: 80px 20px 40px; /* Mais padding no topo para não ficar atrás do menu */
+        }
+        
+        /* Container para o conteúdo principal para dar o efeito de card */
+        .content-wrapper {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 700px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .foto-casal {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+            border: 4px solid rgba(255, 95, 143, 0.8);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .botao-acao {
+            background: linear-gradient(45deg, #ff5f8f, #e84e7d);
+            border: none;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 14px 28px;
+            border-radius: 50px; /* Mais arredondado */
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(232, 78, 125, 0.4);
+        }
+
+        .botao-acao:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(232, 78, 125, 0.6);
+        }
+
+        .botao-acao:disabled {
+            background: #555;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        h2 {
+            color: #ff5f8f;
+            margin-bottom: 30px;
+            font-weight: 700;
+            font-size: 2.2rem;
+            text-shadow: 0 0 10px rgba(255, 95, 143, 0.3);
+        }
+
+        /* --- TIMELINE --- */
+        .timeline-item {
+            background: rgba(255, 255, 255, 0.05); /* Fundo sutil */
+            margin: 15px 0;
+            padding: 20px;
+            border-radius: 15px;
+            width: 100%;
+            border-left: 4px solid #ff5f8f; /* Destaque na lateral */
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+        
+        .timeline-item:hover {
+            transform: scale(1.02);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .timeline-date {
+            color: #ff5f8f;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .timeline-media img, .timeline-media video {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .timeline-text {
+            margin-top: 10px;
+            line-height: 1.6;
+            color: #ddd;
+        }
+
+        /* --- FORMULÁRIOS --- */
+        .form-group {
+            margin: 15px 0;
+            width: 100%;
+            max-width: 500px;
+            text-align: left;
+        }
+
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed rgba(255, 95, 143, 0.5);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid rgba(255, 95, 143, 0.5);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1rem;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ff5f8f;
+            box-shadow: 0 0 15px rgba(255, 95, 143, 0.5);
+        }
+
+        .form-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .preview-container {
+            margin: 20px 0;
+        }
+
+        .preview-container img, .preview-container video {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .loading {
+            display: none;
+            color: #ff5f8f;
+            margin: 15px 0;
+            font-weight: 600;
+        }
+
+        /* --- BARRA DE ROLAGEM --- */
+        .page::-webkit-scrollbar {
+            width: 8px;
+        }
+        .page::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.2);
+        }
+        .page::-webkit-scrollbar-thumb {
+            background-color: rgba(255, 95, 143, 0.7);
+            border-radius: 4px;
+        }
+        .page::-webkit-scrollbar-thumb:hover {
+            background-color: #ff5f8f;
+        }
+    </style>
+</head>
+<body>
+    <div class="night"></div>
+    <div class="flowers">
+      <div class="flower flower--1">
+        <div class="flower__leafs flower__leafs--1"><div class="flower__leaf flower__leaf--1"></div><div class="flower__leaf flower__leaf--2"></div><div class="flower__leaf flower__leaf--3"></div><div class="flower__leaf flower__leaf--4"></div><div class="flower__white-circle"></div><div class="flower__light flower__light--1"></div><div class="flower__light flower__light--2"></div><div class="flower__light flower__light--3"></div><div class="flower__light flower__light--4"></div><div class="flower__light flower__light--5"></div><div class="flower__light flower__light--6"></div><div class="flower__light flower__light--7"></div><div class="flower__light flower__light--8"></div></div>
+        <div class="flower__line"><div class="flower__line__leaf flower__line__leaf--1"></div><div class="flower__line__leaf flower__line__leaf--2"></div><div class="flower__line__leaf flower__line__leaf--3"></div><div class="flower__line__leaf flower__line__leaf--4"></div><div class="flower__line__leaf flower__line__leaf--5"></div><div class="flower__line__leaf flower__line__leaf--6"></div></div>
+      </div>
+      <div class="flower flower--2">
+        <div class="flower__leafs flower__leafs--2"><div class="flower__leaf flower__leaf--1"></div><div class="flower__leaf flower__leaf--2"></div><div class="flower__leaf flower__leaf--3"></div><div class="flower__leaf flower__leaf--4"></div><div class="flower__white-circle"></div><div class="flower__light flower__light--1"></div><div class="flower__light flower__light--2"></div><div class="flower__light flower__light--3"></div><div class="flower__light flower__light--4"></div><div class="flower__light flower__light--5"></div><div class="flower__light flower__light--6"></div><div class="flower__light flower__light--7"></div><div class="flower__light flower__light--8"></div></div>
+        <div class="flower__line"><div class="flower__line__leaf flower__line__leaf--1"></div><div class="flower__line__leaf flower__line__leaf--2"></div><div class="flower__line__leaf flower__line__leaf--3"></div><div class="flower__line__leaf flower__line__leaf--4"></div></div>
+      </div>
+      <div class="flower flower--3">
+        <div class="flower__leafs flower__leafs--3"><div class="flower__leaf flower__leaf--1"></div><div class="flower__leaf flower__leaf--2"></div><div class="flower__leaf flower__leaf--3"></div><div class="flower__leaf flower__leaf--4"></div><div class="flower__white-circle"></div><div class="flower__light flower__light--1"></div><div class="flower__light flower__light--2"></div><div class="flower__light flower__light--3"></div><div class="flower__light flower__light--4"></div><div class="flower__light flower__light--5"></div><div class="flower__light flower__light--6"></div><div class="flower__light flower__light--7"></div><div class="flower__light flower__light--8"></div></div>
+        <div class="flower__line"><div class="flower__line__leaf flower__line__leaf--1"></div><div class="flower__line__leaf flower__line__leaf--2"></div><div class="flower__line__leaf flower__line__leaf--3"></div><div class="flower__line__leaf flower__line__leaf--4"></div></div>
+      </div>
+      <div class="grow-ans" style="--d: 1.2s"><div class="flower__g-long"><div class="flower__g-long__top"></div><div class="flower__g-long__bottom"></div></div></div>
+      <div class="growing-grass"><div class="flower__grass flower__grass--1"><div class="flower__grass--top"></div><div class="flower__grass--bottom"></div><div class="flower__grass__leaf flower__grass__leaf--1"></div><div class="flower__grass__leaf flower__grass__leaf--2"></div><div class="flower__grass__leaf flower__grass__leaf--3"></div><div class="flower__grass__leaf flower__grass__leaf--4"></div><div class="flower__grass__leaf flower__grass__leaf--5"></div><div class="flower__grass__leaf flower__grass__leaf--6"></div><div class="flower__grass__leaf flower__grass__leaf--7"></div><div class="flower__grass__leaf flower__grass__leaf--8"></div><div class="flower__grass__overlay"></div></div></div>
+      <div class="growing-grass"><div class="flower__grass flower__grass--2"><div class="flower__grass--top"></div><div class="flower__grass--bottom"></div><div class="flower__grass__leaf flower__grass__leaf--1"></div><div class="flower__grass__leaf flower__grass__leaf--2"></div><div class="flower__grass__leaf flower__grass__leaf--3"></div><div class="flower__grass__leaf flower__grass__leaf--4"></div><div class="flower__grass__leaf flower__grass__leaf--5"></div><div class="flower__grass__leaf flower__grass__leaf--6"></div><div class="flower__grass__leaf flower__grass__leaf--7"></div><div class="flower__grass__leaf flower__grass__leaf--8"></div><div class="flower__grass__overlay"></div></div></div>
+      <div class="grow-ans" style="--d: 2.4s"><div class="flower__g-right flower__g-right--1"><div class="leaf"></div></div></div>
+      <div class="grow-ans" style="--d: 2.8s"><div class="flower__g-right flower__g-right--2"><div class="leaf"></div></div></div>
+      <div class="grow-ans" style="--d: 2.8s"><div class="flower__g-front"><div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--1"><div class="flower__g-front__leaf"></div></div><div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--2"><div class="flower__g-front__leaf"></div></div><div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--3"><div class="flower__g-front__leaf"></div></div><div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--4"><div class="flower__g-front__leaf"></div></div><div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--5"><div class="flower__g-front__leaf"></div></div><div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--6"><div class="flower__g-front__leaf"></div></div><div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--7"><div class="flower__g-front__leaf"></div></div><div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--8"><div class="flower__g-front__leaf"></div></div><div class="flower__g-front__line"></div></div></div>
+      <div class="grow-ans" style="--d: 3.2s"><div class="flower__g-fr"><div class="leaf"></div><div class="flower__g-fr__leaf flower__g-fr__leaf--1"></div><div class="flower__g-fr__leaf flower__g-fr__leaf--2"></div><div class="flower__g-fr__leaf flower__g-fr__leaf--3"></div><div class="flower__g-fr__leaf flower__g-fr__leaf--4"></div><div class="flower__g-fr__leaf flower__g-fr__leaf--5"></div><div class="flower__g-fr__leaf flower__g-fr__leaf--6"></div><div class="flower__g-fr__leaf flower__g-fr__leaf--7"></div><div class="flower__g-fr__leaf flower__g-fr__leaf--8"></div></div></div>
+      <div class="long-g long-g--0"><div class="grow-ans" style="--d: 3s"><div class="leaf leaf--0"></div></div><div class="grow-ans" style="--d: 2.2s"><div class="leaf leaf--1"></div></div><div class="grow-ans" style="--d: 3.4s"><div class="leaf leaf--2"></div></div><div class="grow-ans" style="--d: 3.6s"><div class="leaf leaf--3"></div></div></div>
+      <div class="long-g long-g--1"><div class="grow-ans" style="--d: 3.6s"><div class="leaf leaf--0"></div></div><div class="grow-ans" style="--d: 3.8s"><div class="leaf leaf--1"></div></div><div class="grow-ans" style="--d: 4s"><div class="leaf leaf--2"></div></div><div class="grow-ans" style="--d: 4.2s"><div class="leaf leaf--3"></div></div></div>
+      <div class="long-g long-g--2"><div class="grow-ans" style="--d: 4s"><div class="leaf leaf--0"></div></div><div class="grow-ans" style="--d: 4.2s"><div class="leaf leaf--1"></div></div><div class="grow-ans" style="--d: 4.4s"><div class="leaf leaf--2"></div></div><div class="grow-ans" style="--d: 4.6s"><div class="leaf leaf--3"></div></div></div>
+      <div class="long-g long-g--3"><div class="grow-ans" style="--d: 4s"><div class="leaf leaf--0"></div></div><div class="grow-ans" style="--d: 4.2s"><div class="leaf leaf--1"></div></div><div class="grow-ans" style="--d: 3s"><div class="leaf leaf--2"></div></div><div class="grow-ans" style="--d: 3.6s"><div class="leaf leaf--3"></div></div></div>
+      <div class="long-g long-g--4"><div class="grow-ans" style="--d: 4s"><div class="leaf leaf--0"></div></div><div class="grow-ans" style="--d: 4.2s"><div class="leaf leaf--1"></div></div><div class="grow-ans" style="--d: 3s"><div class="leaf leaf--2"></div></div><div class="grow-ans" style="--d: 3.6s"><div class="leaf leaf--3"></div></div></div>
+      <div class="long-g long-g--5"><div class="grow-ans" style="--d: 4s"><div class="leaf leaf--0"></div></div><div class="grow-ans" style="--d: 4.2s"><div class="leaf leaf--1"></div></div><div class="grow-ans" style="--d: 3s"><div class="leaf leaf--2"></div></div><div class="grow-ans" style="--d: 3.6s"><div class="leaf leaf--3"></div></div></div>
+      <div class="long-g long-g--6"><div class="grow-ans" style="--d: 4.2s"><div class="leaf leaf--0"></div></div><div class="grow-ans" style="--d: 4.4s"><div class="leaf leaf--1"></div></div><div class="grow-ans" style="--d: 4.6s"><div class="leaf leaf--2"></div></div><div class="grow-ans" style="--d: 4.8s"><div class="leaf leaf--3"></div></div></div>
+      <div class="long-g long-g--7"><div class="grow-ans" style="--d: 3s"><div class="leaf leaf--0"></div></div><div class="grow-ans" style="--d: 3.2s"><div class="leaf leaf--1"></div></div><div class="grow-ans" style="--d: 3.5s"><div class="leaf leaf--2"></div></div><div class="grow-ans" style="--d: 3.6s"><div class="leaf leaf--3"></div></div></div>
+    </div>
+    
+    <div class="menu-overlay" id="menu-overlay" onclick="toggleMenu()"></div>
+    <div class="hamburguer" onclick="toggleMenu()">☰</div>
+
+    <nav id="menu">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h2>Navegar</h2>
+            <div class="close-btn" onclick="toggleMenu()" style="font-size: 1.5rem; cursor: pointer; color: #ff5f8f;">✕</div>
+        </div>
+        <button onclick="showPage('inicial')">🏠 Tela Inicial</button>
+        <button onclick="showPage('timeline')">📅 Linha do Tempo</button>
+        <button onclick="showPage('fotos')">📸 Adicionar Fotos</button>
+        <button onclick="showPage('textos')">📝 Adicionar Textos</button>
+        <button onclick="showPage('videos')">🎥 Adicionar Vídeos</button>
+        <button onclick="showPage('sobre')">💖 Sobre Nós</button>
+    </nav>
+
+    <div id="inicial" class="page active">
+        <div class="content-wrapper">
+            <h2 style="font-size: 1.5rem; margin-bottom: 10px;">Para a Milena, meu amor.</h2>
+            <p style="margin-bottom: 25px; color: #ccc;">Um lugar só para as nossas memórias.</p>
+            <img src="sua-foto.jpg" alt="Eu e a Mi" class="foto-casal">
+            <button class="botao-acao" onclick="showPage('timeline')">Ver Nossa História</button>
+        </div>
+    </div>
+
+    <div id="timeline" class="page">
+        <div class="content-wrapper" id="timeline-content">
+            <h2>📅 Nossa Linha do Tempo</h2>
+            <div class="loading" id="timeline-loading">Carregando memórias... 💕</div>
+            </div>
+    </div>
+
+    <div id="fotos" class="page">
+        <div class="content-wrapper">
+            <h2>📸 Adicionar Foto</h2>
+            <div class="form-group">
+                <input type="file" id="foto-input" accept="image/*" onchange="previewFile(this, 'foto-preview')">
+            </div>
+            <div id="foto-preview" class="preview-container"></div>
+            <div class="form-group">
+                <textarea id="foto-descricao" placeholder="Descreva esse momento especial..." rows="3"></textarea>
+            </div>
+            <div class="loading" id="foto-loading">Enviando foto... 📸</div>
+            <button class="botao-acao" onclick="uploadFoto(event)">Postar Foto</button>
+        </div>
+    </div>
+
+    <div id="textos" class="page">
+        <div class="content-wrapper">
+            <h2>📝 Deixar uma Mensagem</h2>
+            <div class="form-group">
+                <textarea id="texto-input" placeholder="Escreva o que está no seu coração..." rows="5"></textarea>
+            </div>
+            <div class="loading" id="texto-loading">Salvando mensagem... ✍️</div>
+            <button class="botao-acao" onclick="uploadTexto(event)">Postar Mensagem</button>
+        </div>
+    </div>
+
+    <div id="videos" class="page">
+        <div class="content-wrapper">
+            <h2>🎥 Adicionar Vídeo</h2>
+            <div class="form-group">
+                <input type="file" id="video-input" accept="video/*" onchange="previewFile(this, 'video-preview')">
+            </div>
+            <div id="video-preview" class="preview-container"></div>
+            <div class="form-group">
+                <textarea id="video-descricao" placeholder="O que torna esse vídeo inesquecível?" rows="3"></textarea>
+            </div>
+            <div class="loading" id="video-loading">Enviando vídeo... 🎬</div>
+            <button class="botao-acao" onclick="uploadVideo(event)">Postar Vídeo</button>
+        </div>
+    </div>
+
+    <div id="sobre" class="page">
+        <div class="content-wrapper">
+            <h2>💖 Sobre Nós</h2>
+            <img src="sua-foto.jpg" alt="Nós dois" class="foto-casal">
+            <p style="font-size: 1.1rem; max-width: 600px; text-align: center; color: #ddd; line-height: 1.7;">
+                Nossa história é feita de pequenos grandes momentos — sorrisos sinceros, 
+                desafios enfrentados juntos e planos infinitos. Obrigado por ser meu amor 
+                e parceira nessa jornada! Te amo, vida.
+            </p>
+            <button class="botao-acao" onclick="showPage('inicial')">⬅ Voltar ao Início</button>
+        </div>
+    </div>
+
+    <script>
+        // Funções de navegação
+        function toggleMenu() {
+            document.getElementById('menu').classList.toggle('active');
+            document.getElementById('menu-overlay').classList.toggle('active');
+            document.querySelector('.hamburguer').classList.toggle('hidden');
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const page = document.getElementById(id);
+            page.classList.add('active');
+            page.scrollTop = 0; // Garante que a página comece do topo
+            
+            toggleMenu(); // Fecha o menu ao selecionar uma página
+            
+            if (id === 'timeline') {
+                loadTimeline();
+            }
+        }
+
+        function previewFile(input, previewId) {
+            const file = input.files[0];
+            const preview = document.getElementById(previewId);
+            preview.innerHTML = '';
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const isVideo = file.type.startsWith('video/');
+                    preview.innerHTML = isVideo 
+                        ? `<video controls src="${e.target.result}"></video>`
+                        : `<img src="${e.target.result}" alt="Preview">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Funções de Upload (com melhor feedback visual)
+        async function uploadFoto(event) {
+            const fileInput = document.getElementById('foto-input');
+            const descricao = document.getElementById('foto-descricao').value;
+            const loading = document.getElementById('foto-loading');
+            const button = event.target;
+
+            if (!fileInput.files[0]) {
+                alert('Por favor, escolha uma foto especial!');
+                return;
+            }
+
+            try {
+                button.disabled = true;
+                button.textContent = 'Enviando...';
+                loading.style.display = 'block';
+
+                const file = fileInput.files[0];
+                const storageRef = storage.ref('fotos/' + Date.now() + '_' + file.name);
+                const uploadResult = await storageRef.put(file);
+                const downloadURL = await uploadResult.ref.getDownloadURL();
+
+                await db.collection('memorias').add({
+                    tipo: 'foto',
+                    url: downloadURL,
+                    descricao: descricao,
+                    data: new Date(),
+                    timestamp: Date.now()
+                });
+
+                fileInput.value = '';
+                document.getElementById('foto-descricao').value = '';
+                document.getElementById('foto-preview').innerHTML = '';
+                alert('Nova memória guardada com sucesso! ❤️');
+            } catch (error) {
+                console.error('Erro ao postar foto:', error);
+                alert('Ops! Algo deu errado. Tente novamente.');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Postar Foto';
+                loading.style.display = 'none';
+            }
+        }
+
+        async function uploadVideo(event) {
+            const fileInput = document.getElementById('video-input');
+            const descricao = document.getElementById('video-descricao').value;
+            const loading = document.getElementById('video-loading');
+            const button = event.target;
+
+            if (!fileInput.files[0]) {
+                alert('Selecione um vídeo para nós!');
+                return;
+            }
+
+            try {
+                button.disabled = true;
+                button.textContent = 'Enviando...';
+                loading.style.display = 'block';
+
+                const file = fileInput.files[0];
+                const storageRef = storage.ref('videos/' + Date.now() + '_' + file.name);
+                const uploadResult = await storageRef.put(file);
+                const downloadURL = await uploadResult.ref.getDownloadURL();
+
+                await db.collection('memorias').add({
+                    tipo: 'video',
+                    url: downloadURL,
+                    descricao: descricao,
+                    data: new Date(),
+                    timestamp: Date.now()
+                });
+
+                fileInput.value = '';
+                document.getElementById('video-descricao').value = '';
+                document.getElementById('video-preview').innerHTML = '';
+                alert('Vídeo postado! Mais um momento eternizado. 🎬');
+            } catch (error) {
+                console.error('Erro ao postar vídeo:', error);
+                alert('Ops! Algo deu errado. Tente novamente.');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Postar Vídeo';
+                loading.style.display = 'none';
+            }
+        }
+
+        async function uploadTexto(event) {
+            const texto = document.getElementById('texto-input').value;
+            const loading = document.getElementById('texto-loading');
+            const button = event.target;
+
+            if (!texto.trim()) {
+                alert('Escreva algo, meu bem!');
+                return;
+            }
+
+            try {
+                button.disabled = true;
+                button.textContent = 'Salvando...';
+                loading.style.display = 'block';
+
+                await db.collection('memorias').add({
+                    tipo: 'texto',
+                    texto: texto,
+                    data: new Date(),
+                    timestamp: Date.now()
+                });
+
+                document.getElementById('texto-input').value = '';
+                alert('Mensagem guardada no nosso cantinho! 📝');
+            } catch (error) {
+                console.error('Erro ao postar texto:', error);
+                alert('Ops! Algo deu errado. Tente novamente.');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Postar Mensagem';
+                loading.style.display = 'none';
+            }
+        }
+
+        // Carregar a timeline
+        async function loadTimeline() {
+            const timelineWrapper = document.getElementById('timeline-content');
+            const loading = document.getElementById('timeline-loading');
+            
+            try {
+                loading.style.display = 'block';
+                
+                const querySnapshot = await db.collection('memorias').orderBy('timestamp', 'desc').get();
+
+                // Limpa o conteúdo antigo, mas mantém o título
+                timelineWrapper.innerHTML = `<h2>📅 Nossa Linha do Tempo</h2>`;
+                
+                // Adiciona as memórias do Firebase primeiro
+                querySnapshot.forEach((doc) => {
+                    const memoria = doc.data();
+                    const data = memoria.data.toDate().toLocaleDateString('pt-BR', { year: 'numeric', month: 'long', day: 'numeric' });
+                    
+                    let itemHTML = `<div class="timeline-item">`;
+                    itemHTML += `<div class="timeline-date">📅 ${data}</div>`;
+                    
+                    if (memoria.tipo === 'foto') {
+                        itemHTML += `<div class="timeline-media"><img src="${memoria.url}" alt="Memória"></div>`;
+                        if (memoria.descricao) itemHTML += `<div class="timeline-text">${memoria.descricao}</div>`;
+                    } else if (memoria.tipo === 'video') {
+                        itemHTML += `<div class="timeline-media"><video controls src="${memoria.url}"></video></div>`;
+                        if (memoria.descricao) itemHTML += `<div class="timeline-text">${memoria.descricao}</div>`;
+                    } else if (memoria.tipo === 'texto') {
+                        itemHTML += `<div class="timeline-text">${memoria.texto}</div>`;
+                    }
+                    
+                    itemHTML += `</div>`;
+                    timelineWrapper.innerHTML += itemHTML;
+                });
+
+                 // Adicionar memórias fixas no final da lista (representando o passado)
+                 const fixedMemories = `
+                    <div class="timeline-item">
+                        <div class="timeline-date">🏡 2024 – Construindo nossos sonhos juntos</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">✈️ 2023 – Nossa primeira viagem</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">🌹 2022 – Primeiro encontro</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">💘 2021 – Onde tudo começou</div>
+                    </div>
+                `;
+                timelineWrapper.innerHTML += fixedMemories;
+
+
+            } catch (error) {
+                console.error('Erro ao carregar timeline:', error);
+                timelineWrapper.innerHTML += '<p>Erro ao carregar as memórias. Tente de novo.</p>';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // Carregar timeline na primeira vez que a página é acessada
+        document.addEventListener('DOMContentLoaded', () => {
+            if(document.getElementById('inicial').classList.contains('active')) {
+                // Se a página inicial estiver ativa, não precisa carregar
+            }
+        });
+    </script>
+</body>
+</html>
